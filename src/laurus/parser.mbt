@@ -152,7 +152,7 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             self.shift_span(lexeme)
             lexeme = self.lexer.scan0()
-            123
+            120
           }
           _ => break
         }
@@ -160,23 +160,17 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
     3 => {
       self.enter_state(3)
       continue match lexeme.token {
-          Debug => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan0()
-            92
-          }
           Space => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
             lexeme = self.lexer.scan6()
-            93
+            116
           }
           Start => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
             lexeme = self.lexer.scan5()
-            94
+            117
           }
           _ => break
         }
@@ -924,7 +918,7 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             lexeme = self.lexer.scan21()
             43
           }
-          LParen => { // reduce
+          EscNo | Esc | LParen | LBrack | Dot => { // reduce
             let loc = self.lexer.cur_loc()
             let span = Span::leaf(loc, loc)
             self.span_stack.push(span)
@@ -942,7 +936,32 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             // ignore the old lexeme
             self.shift_span(lexeme)
             lexeme = self.lexer.scan6()
-            46
+            48
+          }
+          LBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan24()
+            49
+          }
+          Dot => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            50
+          }
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            51
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            52
           }
           _ => break
         }
@@ -953,10 +972,10 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
           ColonColon => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan22()
+            lexeme = self.lexer.scan25()
             44
           }
-          LParen => { // reduce
+          EscNo | Esc | LParen | LBrack | Dot => { // reduce
             let span = self.span_stack[self.span_stack.length() - 1:].iter()
               |> FixedArray::from_iter
               |> Span::tree
@@ -978,7 +997,7 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             let node = self.lexer.get(lexeme) |> Node::String
             self.node_stack.push(node)
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan16()
+            lexeme = self.lexer.scan6()
             45
           }
           _ => break
@@ -987,7 +1006,7 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
     45 => {
       self.enter_state(45)
       continue match lexeme.token {
-          LParen => { // reduce
+          EscNo | Esc | LParen | LBrack | Dot => { // reduce
             let span = self.span_stack[self.span_stack.length() - 3:].iter()
               |> FixedArray::from_iter
               |> Span::tree
@@ -1012,36 +1031,84 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
     46 => {
       self.enter_state(46)
       continue match lexeme.token {
+          Or => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            108
+          }
+          Star => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            110
+          }
+          Plus => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            111
+          }
+          Ques => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            112
+          }
           LParen => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
             lexeme = self.lexer.scan6()
-            49
+            48
           }
           LBrack => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            50
+            lexeme = self.lexer.scan24()
+            49
           }
           Dot => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            51
+            lexeme = self.lexer.scan23()
+            50
           }
           EscNo => { // shift
             let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
             self.node_stack.push(node)
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            52
+            lexeme = self.lexer.scan23()
+            51
           }
           Esc => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            53
+            lexeme = self.lexer.scan22()
+            52
+          }
+          LAURUS_EOF | SortName | TokenName | Percent | CommentHead => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 5:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x4)
+            guard self.node_stack.unsafe_pop() is Node::TokenConv(x3)
+            // ignore Node [x2 : Eq]
+            guard self.node_stack.unsafe_pop() is Node::String(x1)
+            guard self.node_stack.unsafe_pop() is Node::Laurus(x0)
+            let node = Laurus::add_token(x0, x1, x3, x4) |> Node::Laurus
+            self.node_stack.push(node)
+            1
           }
           _ => break
         }
@@ -1049,72 +1116,1082 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
     47 => {
       self.enter_state(47)
       continue match lexeme.token {
-          RParen => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan0()
-            91
-          }
-          Or => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan6()
-            83
-          }
-          Star => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            85
-          }
-          Plus => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            86
-          }
-          Ques => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            87
-          }
-          LParen => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan6()
-            49
-          }
-          LBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            50
-          }
-          Dot => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            51
-          }
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 1:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x0)
+            let node = RegExp::Single(x0) |> Node::RegExp
             self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            52
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            53
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
           }
           _ => break
         }
     }
     48 => {
       self.enter_state(48)
+      continue match lexeme.token {
+          LParen => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            82
+          }
+          LBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan24()
+            83
+          }
+          Dot => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            84
+          }
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            85
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            86
+          }
+          _ => break
+        }
+    }
+    49 => {
+      self.enter_state(49)
+      continue match lexeme.token {
+          Caret => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan28()
+            58
+          }
+          RBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            59
+          }
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan27()
+            62
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            63
+          }
+          _ => break
+        }
+    }
+    50 => {
+      self.enter_state(50)
+      continue match lexeme.token {
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 1:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            // ignore Node [x0 : Dot]
+            let node = RegExp::Any |> Node::RegExp
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    51 => {
+      self.enter_state(51)
+      continue match lexeme.token {
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | Dot
+          | LBrack
+          | LParen
+          | Esc
+          | EscNo
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 1:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x0)
+            let node = x0 |> Node::Char
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    52 => {
+      self.enter_state(52)
+      continue match lexeme.token {
+          EscOrigin => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            53
+          }
+          EscSpace => { // shift
+            let node = self.lexer.get(lexeme) |> Char::esc_space |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            54
+          }
+          EscU => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan29()
+            55
+          }
+          _ => break
+        }
+    }
+    53 => {
+      self.enter_state(53)
+      continue match lexeme.token {
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | Dot
+          | LBrack
+          | LParen
+          | Esc
+          | EscNo
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 2:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x1)
+            // ignore Node [x0 : Esc]
+            let node = x1 |> Node::Char
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    54 => {
+      self.enter_state(54)
+      continue match lexeme.token {
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | Dot
+          | LBrack
+          | LParen
+          | Esc
+          | EscNo
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 2:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x1)
+            // ignore Node [x0 : Esc]
+            let node = x1 |> Node::Char
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    55 => {
+      self.enter_state(55)
+      continue match lexeme.token {
+          EscUnicode => { // shift
+            let node = self.lexer.get(lexeme) |> Char::esc_unicode |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            56
+          }
+          _ => break
+        }
+    }
+    56 => {
+      self.enter_state(56)
+      continue match lexeme.token {
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | Dot
+          | LBrack
+          | LParen
+          | Esc
+          | EscNo
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 3:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x2)
+            // ignore Node [x1 : EscU]
+            // ignore Node [x0 : Esc]
+            let node = x2 |> Node::Char
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    57 => {
+      self.enter_state(57)
+      continue match lexeme.token {
+          RBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            79
+          }
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan27()
+            62
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            63
+          }
+          _ => break
+        }
+    }
+    58 => {
+      self.enter_state(58)
+      continue match lexeme.token {
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan27()
+            62
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            63
+          }
+          _ => break
+        }
+    }
+    59 => {
+      self.enter_state(59)
+      continue match lexeme.token {
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 2:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            // ignore Node [x1 : RBrack]
+            // ignore Node [x0 : LBrack]
+            let node = RegExp::Emp |> Node::RegExp
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    60 => {
+      self.enter_state(60)
+      continue match lexeme.token {
+          RBrack | EscNo | Esc => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 1:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Range(x0)
+            let node = Array::singleton(x0) |> Node::Array_LB_Range_RB_
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              49 => 57
+              58 => 76
+              83 => 91
+              92 => 94
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    61 => {
+      self.enter_state(61)
+      continue match lexeme.token {
+          Dash => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan28()
+            68
+          }
+          Esc | EscNo | RBrack => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 1:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x0)
+            let node = Range::single(x0) |> Node::Range
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              49 | 58 | 83 | 92 => 60
+              57 | 76 | 91 | 94 => 78
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    62 => {
+      self.enter_state(62)
+      continue match lexeme.token {
+          Dash | Esc | EscNo | RBrack => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 1:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x0)
+            let node = x0 |> Node::Char
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    63 => {
+      self.enter_state(63)
+      continue match lexeme.token {
+          EscOrigin => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan27()
+            64
+          }
+          EscSpace => { // shift
+            let node = self.lexer.get(lexeme) |> Char::esc_space |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan27()
+            65
+          }
+          EscU => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan29()
+            66
+          }
+          _ => break
+        }
+    }
+    64 => {
+      self.enter_state(64)
+      continue match lexeme.token {
+          Dash | Esc | EscNo | RBrack => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 2:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x1)
+            // ignore Node [x0 : Esc]
+            let node = x1 |> Node::Char
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    65 => {
+      self.enter_state(65)
+      continue match lexeme.token {
+          Dash | Esc | EscNo | RBrack => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 2:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x1)
+            // ignore Node [x0 : Esc]
+            let node = x1 |> Node::Char
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    66 => {
+      self.enter_state(66)
+      continue match lexeme.token {
+          EscUnicode => { // shift
+            let node = self.lexer.get(lexeme) |> Char::esc_unicode |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan27()
+            67
+          }
+          _ => break
+        }
+    }
+    67 => {
+      self.enter_state(67)
+      continue match lexeme.token {
+          Dash | Esc | EscNo | RBrack => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 3:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x2)
+            // ignore Node [x1 : EscU]
+            // ignore Node [x0 : Esc]
+            let node = x2 |> Node::Char
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    68 => {
+      self.enter_state(68)
+      continue match lexeme.token {
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan30()
+            70
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            71
+          }
+          _ => break
+        }
+    }
+    69 => {
+      self.enter_state(69)
+      continue match lexeme.token {
+          Esc | EscNo | RBrack => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 3:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x2)
+            // ignore Node [x1 : Dash]
+            guard self.node_stack.unsafe_pop() is Node::Char(x0)
+            let node = Range(x0, x2) |> Node::Range
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              49 | 58 | 83 | 92 => 60
+              57 | 76 | 91 | 94 => 78
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    70 => {
+      self.enter_state(70)
+      continue match lexeme.token {
+          RBrack | EscNo | Esc => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 1:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x0)
+            let node = x0 |> Node::Char
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    71 => {
+      self.enter_state(71)
+      continue match lexeme.token {
+          EscOrigin => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan30()
+            72
+          }
+          EscSpace => { // shift
+            let node = self.lexer.get(lexeme) |> Char::esc_space |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan30()
+            73
+          }
+          EscU => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan29()
+            74
+          }
+          _ => break
+        }
+    }
+    72 => {
+      self.enter_state(72)
+      continue match lexeme.token {
+          RBrack | EscNo | Esc => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 2:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x1)
+            // ignore Node [x0 : Esc]
+            let node = x1 |> Node::Char
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    73 => {
+      self.enter_state(73)
+      continue match lexeme.token {
+          RBrack | EscNo | Esc => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 2:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x1)
+            // ignore Node [x0 : Esc]
+            let node = x1 |> Node::Char
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    74 => {
+      self.enter_state(74)
+      continue match lexeme.token {
+          EscUnicode => { // shift
+            let node = self.lexer.get(lexeme) |> Char::esc_unicode |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan30()
+            75
+          }
+          _ => break
+        }
+    }
+    75 => {
+      self.enter_state(75)
+      continue match lexeme.token {
+          RBrack | EscNo | Esc => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 3:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Char(x2)
+            // ignore Node [x1 : EscU]
+            // ignore Node [x0 : Esc]
+            let node = x2 |> Node::Char
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    76 => {
+      self.enter_state(76)
+      continue match lexeme.token {
+          RBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            77
+          }
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan27()
+            62
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            63
+          }
+          _ => break
+        }
+    }
+    77 => {
+      self.enter_state(77)
+      continue match lexeme.token {
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 4:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            // ignore Node [x3 : RBrack]
+            guard self.node_stack.unsafe_pop() is Node::Array_LB_Range_RB_(x2)
+            // ignore Node [x1 : Caret]
+            // ignore Node [x0 : LBrack]
+            let node = RegExp::Bnot(x2) |> Node::RegExp
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    78 => {
+      self.enter_state(78)
+      continue match lexeme.token {
+          RBrack | EscNo | Esc => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 2:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::Range(x1)
+            guard self.node_stack.unsafe_pop() is Node::Array_LB_Range_RB_(x0)
+            let node = Array::snoc(x0, x1) |> Node::Array_LB_Range_RB_
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              49 => 57
+              58 => 76
+              83 => 91
+              92 => 94
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    79 => {
+      self.enter_state(79)
+      continue match lexeme.token {
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 3:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            // ignore Node [x2 : RBrack]
+            guard self.node_stack.unsafe_pop() is Node::Array_LB_Range_RB_(x1)
+            // ignore Node [x0 : LBrack]
+            let node = RegExp::Bor(x1) |> Node::RegExp
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    80 => {
+      self.enter_state(80)
+      continue match lexeme.token {
+          RParen => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            107
+          }
+          Or => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            99
+          }
+          Star => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            101
+          }
+          Plus => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            102
+          }
+          Ques => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            103
+          }
+          LParen => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            82
+          }
+          LBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan24()
+            83
+          }
+          Dot => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            84
+          }
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            85
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            86
+          }
+          _ => break
+        }
+    }
+    81 => {
+      self.enter_state(81)
       continue match lexeme.token {
           RParen
           | Ques
@@ -1137,92 +2214,92 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
               _ => break
             }
           }
           _ => break
         }
     }
-    49 => {
-      self.enter_state(49)
+    82 => {
+      self.enter_state(82)
       continue match lexeme.token {
           LParen => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
             lexeme = self.lexer.scan6()
-            49
+            82
           }
           LBrack => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            50
+            lexeme = self.lexer.scan24()
+            83
           }
           Dot => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            51
-          }
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            52
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            53
-          }
-          _ => break
-        }
-    }
-    50 => {
-      self.enter_state(50)
-      continue match lexeme.token {
-          Caret => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan27()
-            59
-          }
-          RBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            60
+            lexeme = self.lexer.scan26()
+            84
           }
           EscNo => { // shift
             let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
             self.node_stack.push(node)
             self.shift_span(lexeme)
             lexeme = self.lexer.scan26()
-            63
+            85
           }
           Esc => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            64
+            lexeme = self.lexer.scan22()
+            86
           }
           _ => break
         }
     }
-    51 => {
-      self.enter_state(51)
+    83 => {
+      self.enter_state(83)
+      continue match lexeme.token {
+          Caret => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan28()
+            92
+          }
+          RBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            93
+          }
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan27()
+            62
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            63
+          }
+          _ => break
+        }
+    }
+    84 => {
+      self.enter_state(84)
       continue match lexeme.token {
           RParen
           | Ques
@@ -1245,24 +2322,24 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
               _ => break
             }
           }
           _ => break
         }
     }
-    52 => {
-      self.enter_state(52)
+    85 => {
+      self.enter_state(85)
       continue match lexeme.token {
           RParen
           | Ques
@@ -1285,44 +2362,44 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
               _ => break
             }
           }
           _ => break
         }
     }
-    53 => {
-      self.enter_state(53)
+    86 => {
+      self.enter_state(86)
       continue match lexeme.token {
           EscOrigin => { // shift
             let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
             self.node_stack.push(node)
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            54
+            lexeme = self.lexer.scan26()
+            87
           }
           EscSpace => { // shift
             let node = self.lexer.get(lexeme) |> Char::esc_space |> Node::Char
             self.node_stack.push(node)
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            55
+            lexeme = self.lexer.scan26()
+            88
           }
           EscU => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan28()
-            56
+            lexeme = self.lexer.scan29()
+            89
           }
           _ => break
         }
     }
-    54 => {
-      self.enter_state(54)
+    87 => {
+      self.enter_state(87)
       continue match lexeme.token {
           RParen
           | Ques
@@ -1348,18 +2425,18 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
               _ => break
             }
           }
           _ => break
         }
     }
-    55 => {
-      self.enter_state(55)
+    88 => {
+      self.enter_state(88)
       continue match lexeme.token {
           RParen
           | Ques
@@ -1385,31 +2462,31 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
               _ => break
             }
           }
           _ => break
         }
     }
-    56 => {
-      self.enter_state(56)
+    89 => {
+      self.enter_state(89)
       continue match lexeme.token {
           EscUnicode => { // shift
             let node = self.lexer.get(lexeme) |> Char::esc_unicode |> Node::Char
             self.node_stack.push(node)
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            57
+            lexeme = self.lexer.scan26()
+            90
           }
           _ => break
         }
     }
-    57 => {
-      self.enter_state(57)
+    90 => {
+      self.enter_state(90)
       continue match lexeme.token {
           RParen
           | Ques
@@ -1438,62 +2515,62 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
+              42 | 46 | 108 | 113 | 114 | 115 | 116 | 119 => 47
+              48 | 80 | 82 | 97 | 99 | 104 | 105 | 106 => 81
+              49 | 57 | 58 | 76 | 83 | 91 | 92 | 94 => 61
+              68 => 69
               _ => break
             }
           }
           _ => break
         }
     }
-    58 => {
-      self.enter_state(58)
+    91 => {
+      self.enter_state(91)
       continue match lexeme.token {
           RBrack => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            80
+            lexeme = self.lexer.scan26()
+            96
           }
           EscNo => { // shift
             let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
             self.node_stack.push(node)
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan26()
-            63
+            lexeme = self.lexer.scan27()
+            62
           }
           Esc => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            64
+            lexeme = self.lexer.scan22()
+            63
           }
           _ => break
         }
     }
-    59 => {
-      self.enter_state(59)
+    92 => {
+      self.enter_state(92)
       continue match lexeme.token {
           EscNo => { // shift
             let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
             self.node_stack.push(node)
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan26()
-            63
+            lexeme = self.lexer.scan27()
+            62
           }
           Esc => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            64
+            lexeme = self.lexer.scan22()
+            63
           }
           _ => break
         }
     }
-    60 => {
-      self.enter_state(60)
+    93 => {
+      self.enter_state(93)
       continue match lexeme.token {
           RParen
           | Ques
@@ -1519,453 +2596,49 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
               _ => break
             }
           }
           _ => break
         }
     }
-    61 => {
-      self.enter_state(61)
-      continue match lexeme.token {
-          RBrack | EscNo | Esc => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 1:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Range(x0)
-            let node = Array::singleton(x0) |> Node::Array_LB_Range_RB_
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              50 => 58
-              59 => 77
-              99 => 107
-              108 => 110
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    62 => {
-      self.enter_state(62)
-      continue match lexeme.token {
-          Dash => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan27()
-            69
-          }
-          Esc | EscNo | RBrack => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 1:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x0)
-            let node = Range::single(x0) |> Node::Range
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              50 | 59 | 99 | 108 => 61
-              58 | 77 | 107 | 110 => 79
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    63 => {
-      self.enter_state(63)
-      continue match lexeme.token {
-          Dash | Esc | EscNo | RBrack => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 1:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x0)
-            let node = x0 |> Node::Char
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    64 => {
-      self.enter_state(64)
-      continue match lexeme.token {
-          EscOrigin => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan26()
-            65
-          }
-          EscSpace => { // shift
-            let node = self.lexer.get(lexeme) |> Char::esc_space |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan26()
-            66
-          }
-          EscU => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan28()
-            67
-          }
-          _ => break
-        }
-    }
-    65 => {
-      self.enter_state(65)
-      continue match lexeme.token {
-          Dash | Esc | EscNo | RBrack => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 2:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x1)
-            // ignore Node [x0 : Esc]
-            let node = x1 |> Node::Char
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    66 => {
-      self.enter_state(66)
-      continue match lexeme.token {
-          Dash | Esc | EscNo | RBrack => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 2:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x1)
-            // ignore Node [x0 : Esc]
-            let node = x1 |> Node::Char
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    67 => {
-      self.enter_state(67)
-      continue match lexeme.token {
-          EscUnicode => { // shift
-            let node = self.lexer.get(lexeme) |> Char::esc_unicode |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan26()
-            68
-          }
-          _ => break
-        }
-    }
-    68 => {
-      self.enter_state(68)
-      continue match lexeme.token {
-          Dash | Esc | EscNo | RBrack => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 3:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x2)
-            // ignore Node [x1 : EscU]
-            // ignore Node [x0 : Esc]
-            let node = x2 |> Node::Char
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    69 => {
-      self.enter_state(69)
-      continue match lexeme.token {
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan29()
-            71
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            72
-          }
-          _ => break
-        }
-    }
-    70 => {
-      self.enter_state(70)
-      continue match lexeme.token {
-          Esc | EscNo | RBrack => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 3:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x2)
-            // ignore Node [x1 : Dash]
-            guard self.node_stack.unsafe_pop() is Node::Char(x0)
-            let node = Range(x0, x2) |> Node::Range
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              50 | 59 | 99 | 108 => 61
-              58 | 77 | 107 | 110 => 79
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    71 => {
-      self.enter_state(71)
-      continue match lexeme.token {
-          RBrack | EscNo | Esc => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 1:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x0)
-            let node = x0 |> Node::Char
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    72 => {
-      self.enter_state(72)
-      continue match lexeme.token {
-          EscOrigin => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan29()
-            73
-          }
-          EscSpace => { // shift
-            let node = self.lexer.get(lexeme) |> Char::esc_space |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan29()
-            74
-          }
-          EscU => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan28()
-            75
-          }
-          _ => break
-        }
-    }
-    73 => {
-      self.enter_state(73)
-      continue match lexeme.token {
-          RBrack | EscNo | Esc => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 2:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x1)
-            // ignore Node [x0 : Esc]
-            let node = x1 |> Node::Char
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    74 => {
-      self.enter_state(74)
-      continue match lexeme.token {
-          RBrack | EscNo | Esc => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 2:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x1)
-            // ignore Node [x0 : Esc]
-            let node = x1 |> Node::Char
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    75 => {
-      self.enter_state(75)
-      continue match lexeme.token {
-          EscUnicode => { // shift
-            let node = self.lexer.get(lexeme) |> Char::esc_unicode |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan29()
-            76
-          }
-          _ => break
-        }
-    }
-    76 => {
-      self.enter_state(76)
-      continue match lexeme.token {
-          RBrack | EscNo | Esc => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 3:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x2)
-            // ignore Node [x1 : EscU]
-            // ignore Node [x0 : Esc]
-            let node = x2 |> Node::Char
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    77 => {
-      self.enter_state(77)
+    94 => {
+      self.enter_state(94)
       continue match lexeme.token {
           RBrack => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            78
+            lexeme = self.lexer.scan26()
+            95
           }
           EscNo => { // shift
             let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
             self.node_stack.push(node)
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan26()
-            63
+            lexeme = self.lexer.scan27()
+            62
           }
           Esc => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            64
+            lexeme = self.lexer.scan22()
+            63
           }
           _ => break
         }
     }
-    78 => {
-      self.enter_state(78)
+    95 => {
+      self.enter_state(95)
       continue match lexeme.token {
           RParen
           | Ques
@@ -1997,52 +2670,24 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
               _ => break
             }
           }
           _ => break
         }
     }
-    79 => {
-      self.enter_state(79)
-      continue match lexeme.token {
-          RBrack | EscNo | Esc => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 2:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Range(x1)
-            guard self.node_stack.unsafe_pop() is Node::Array_LB_Range_RB_(x0)
-            let node = Array::snoc(x0, x1) |> Node::Array_LB_Range_RB_
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              50 => 58
-              59 => 77
-              99 => 107
-              108 => 110
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    80 => {
-      self.enter_state(80)
+    96 => {
+      self.enter_state(96)
       continue match lexeme.token {
           RParen
           | Ques
@@ -2071,91 +2716,91 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
               _ => break
             }
           }
           _ => break
         }
     }
-    81 => {
-      self.enter_state(81)
+    97 => {
+      self.enter_state(97)
       continue match lexeme.token {
           RParen => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            82
+            lexeme = self.lexer.scan26()
+            98
           }
           Or => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
             lexeme = self.lexer.scan6()
-            83
+            99
           }
           Star => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            85
+            lexeme = self.lexer.scan26()
+            101
           }
           Plus => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            86
+            lexeme = self.lexer.scan26()
+            102
           }
           Ques => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            87
+            lexeme = self.lexer.scan26()
+            103
           }
           LParen => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
             lexeme = self.lexer.scan6()
-            49
+            82
           }
           LBrack => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            50
+            lexeme = self.lexer.scan24()
+            83
           }
           Dot => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            51
+            lexeme = self.lexer.scan26()
+            84
           }
           EscNo => { // shift
             let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
             self.node_stack.push(node)
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            52
+            lexeme = self.lexer.scan26()
+            85
           }
           Esc => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            53
+            lexeme = self.lexer.scan22()
+            86
           }
           _ => break
         }
     }
-    82 => {
-      self.enter_state(82)
+    98 => {
+      self.enter_state(98)
       continue match lexeme.token {
           RParen
           | Ques
@@ -2184,81 +2829,96 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
               _ => break
             }
           }
           _ => break
         }
     }
-    83 => {
-      self.enter_state(83)
+    99 => {
+      self.enter_state(99)
       continue match lexeme.token {
           LParen => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
             lexeme = self.lexer.scan6()
-            49
+            82
           }
           LBrack => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            50
+            lexeme = self.lexer.scan24()
+            83
           }
           Dot => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            51
+            lexeme = self.lexer.scan26()
+            84
           }
           EscNo => { // shift
             let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
             self.node_stack.push(node)
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            52
+            lexeme = self.lexer.scan26()
+            85
           }
           Esc => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            53
+            lexeme = self.lexer.scan22()
+            86
           }
           _ => break
         }
     }
-    84 => {
-      self.enter_state(84)
+    100 => {
+      self.enter_state(100)
       continue match lexeme.token {
           Star => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            85
+            lexeme = self.lexer.scan26()
+            101
           }
           Plus => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            86
+            lexeme = self.lexer.scan26()
+            102
           }
           Ques => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            87
+            lexeme = self.lexer.scan26()
+            103
           }
-          RParen | EscNo | Esc | LParen | LBrack | Dot | Or => { // reduce
+          Or => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            104
+          }
+          RParen
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | Or => { // reduce
             let span = self.span_stack[self.span_stack.length() - 2:].iter()
               |> FixedArray::from_iter
               |> Span::tree
@@ -2273,24 +2933,24 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
               _ => break
             }
           }
           _ => break
         }
     }
-    85 => {
-      self.enter_state(85)
+    101 => {
+      self.enter_state(101)
       continue match lexeme.token {
           RParen
           | Ques
@@ -2316,24 +2976,24 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
               _ => break
             }
           }
           _ => break
         }
     }
-    86 => {
-      self.enter_state(86)
+    102 => {
+      self.enter_state(102)
       continue match lexeme.token {
           RParen
           | Ques
@@ -2359,24 +3019,24 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
               _ => break
             }
           }
           _ => break
         }
     }
-    87 => {
-      self.enter_state(87)
+    103 => {
+      self.enter_state(103)
       continue match lexeme.token {
           RParen
           | Ques
@@ -2402,349 +3062,849 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
             self.node_stack.push(node)
             let former = self.state_stack[self.state_stack.length() - 1]
             match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
               _ => break
             }
           }
           _ => break
         }
     }
-    88 => {
-      self.enter_state(88)
+    104 => {
+      self.enter_state(104)
       continue match lexeme.token {
           LParen => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
             lexeme = self.lexer.scan6()
-            49
+            82
           }
           LBrack => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            50
+            lexeme = self.lexer.scan24()
+            83
           }
           Dot => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            51
+            lexeme = self.lexer.scan26()
+            84
           }
           EscNo => { // shift
             let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
             self.node_stack.push(node)
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            52
+            lexeme = self.lexer.scan26()
+            85
           }
           Esc => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            53
+            lexeme = self.lexer.scan22()
+            86
           }
           _ => break
         }
     }
-    89 => {
-      self.enter_state(89)
+    105 => {
+      self.enter_state(105)
       continue match lexeme.token {
           Or => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
             lexeme = self.lexer.scan6()
-            83
-          }
-          Star => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            85
-          }
-          Plus => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            86
-          }
-          Ques => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            87
-          }
-          LParen => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan6()
-            49
-          }
-          LBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            50
-          }
-          Dot => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            51
-          }
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            52
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            53
-          }
-          RParen => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 3:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x2)
-            // ignore Node [x1 : Or]
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
-            let node = RegExp::Union(x0, x2) |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    90 => {
-      self.enter_state(90)
-      continue match lexeme.token {
-          Star => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            85
-          }
-          Plus => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            86
-          }
-          Ques => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            87
-          }
-          LParen => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan6()
-            49
-          }
-          LBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            50
-          }
-          Dot => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            51
-          }
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            52
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            53
-          }
-          RParen | Or => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 3:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x2)
-            // ignore Node [x1 : Or]
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
-            let node = RegExp::Union(x0, x2) |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    91 => {
-      self.enter_state(91)
-      continue match lexeme.token {
-          LAURUS_EOF | SortName | TokenName | Percent | CommentHead => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 7:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            // ignore Node [x6 : RParen]
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x5)
-            // ignore Node [x4 : LParen]
-            guard self.node_stack.unsafe_pop() is Node::TokenConv(x3)
-            // ignore Node [x2 : Eq]
-            guard self.node_stack.unsafe_pop() is Node::String(x1)
-            guard self.node_stack.unsafe_pop() is Node::Laurus(x0)
-            let node = Laurus::add_token(x0, x1, x3, x5) |> Node::Laurus
-            self.node_stack.push(node)
-            1
-          }
-          _ => break
-        }
-    }
-    92 => {
-      self.enter_state(92)
-      continue match lexeme.token {
-          LAURUS_EOF | SortName | TokenName | Percent | CommentHead => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 3:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            // ignore Node [x2 : Debug]
-            // ignore Node [x1 : Percent]
-            guard self.node_stack.unsafe_pop() is Node::Laurus(x0)
-            let node = Laurus::set_debug(x0) |> Node::Laurus
-            self.node_stack.push(node)
-            1
-          }
-          _ => break
-        }
-    }
-    93 => {
-      self.enter_state(93)
-      continue match lexeme.token {
-          LParen => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan6()
-            98
-          }
-          LBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
             99
           }
+          Star => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            101
+          }
+          Plus => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            102
+          }
+          Ques => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            103
+          }
+          LParen => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            82
+          }
+          LBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan24()
+            83
+          }
           Dot => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            100
+            lexeme = self.lexer.scan26()
+            84
           }
           EscNo => { // shift
             let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
             self.node_stack.push(node)
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            101
+            lexeme = self.lexer.scan26()
+            85
           }
           Esc => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            102
+            lexeme = self.lexer.scan22()
+            86
+          }
+          Ques | Plus | Star | EscNo | Esc | LParen | LBrack | Dot | RParen => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 3:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x2)
+            // ignore Node [x1 : Or]
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
+            let node = RegExp::Union(x0, x2) |> Node::RegExp
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
           }
           _ => break
         }
     }
-    94 => {
-      self.enter_state(94)
+    106 => {
+      self.enter_state(106)
+      continue match lexeme.token {
+          Star => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            101
+          }
+          Plus => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            102
+          }
+          Ques => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            103
+          }
+          Or => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            104
+          }
+          LParen => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            82
+          }
+          LBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan24()
+            83
+          }
+          Dot => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            84
+          }
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan26()
+            85
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            86
+          }
+          RParen
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | Or => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 3:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x2)
+            // ignore Node [x1 : Or]
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
+            let node = RegExp::Union(x0, x2) |> Node::RegExp
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    107 => {
+      self.enter_state(107)
+      continue match lexeme.token {
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 3:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            // ignore Node [x2 : RParen]
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x1)
+            // ignore Node [x0 : LParen]
+            let node = x1 |> Node::RegExp
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    108 => {
+      self.enter_state(108)
+      continue match lexeme.token {
+          LParen => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            48
+          }
+          LBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan24()
+            49
+          }
+          Dot => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            50
+          }
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            51
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            52
+          }
+          _ => break
+        }
+    }
+    109 => {
+      self.enter_state(109)
+      continue match lexeme.token {
+          Or => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            113
+          }
+          Star => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            110
+          }
+          Plus => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            111
+          }
+          Ques => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            112
+          }
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 2:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x1)
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
+            let node = RegExp::Seq(x0, x1) |> Node::RegExp
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    110 => {
+      self.enter_state(110)
+      continue match lexeme.token {
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 2:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            // ignore Node [x1 : Star]
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
+            let node = RegExp::Star(x0) |> Node::RegExp
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    111 => {
+      self.enter_state(111)
+      continue match lexeme.token {
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 2:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            // ignore Node [x1 : Plus]
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
+            let node = RegExp::Plus(x0) |> Node::RegExp
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    112 => {
+      self.enter_state(112)
+      continue match lexeme.token {
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 2:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            // ignore Node [x1 : Ques]
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
+            let node = RegExp::Ques(x0) |> Node::RegExp
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    113 => {
+      self.enter_state(113)
+      continue match lexeme.token {
+          LParen => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            48
+          }
+          LBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan24()
+            49
+          }
+          Dot => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            50
+          }
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            51
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            52
+          }
+          _ => break
+        }
+    }
+    114 => {
+      self.enter_state(114)
+      continue match lexeme.token {
+          Or => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            108
+          }
+          Star => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            110
+          }
+          Plus => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            111
+          }
+          Ques => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            112
+          }
+          LParen => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            48
+          }
+          LBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan24()
+            49
+          }
+          Dot => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            50
+          }
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            51
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            52
+          }
+          LAURUS_EOF
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | SortName
+          | TokenName
+          | Percent
+          | CommentHead => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 3:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x2)
+            // ignore Node [x1 : Or]
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
+            let node = RegExp::Union(x0, x2) |> Node::RegExp
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    115 => {
+      self.enter_state(115)
+      continue match lexeme.token {
+          Or => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            113
+          }
+          Star => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            110
+          }
+          Plus => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            111
+          }
+          Ques => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            112
+          }
+          LParen => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            48
+          }
+          LBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan24()
+            49
+          }
+          Dot => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            50
+          }
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            51
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            52
+          }
+          CommentHead
+          | Ques
+          | Plus
+          | Star
+          | EscNo
+          | Esc
+          | LParen
+          | LBrack
+          | Dot
+          | Or
+          | Percent
+          | TokenName
+          | SortName
+          | LAURUS_EOF => { // reduce
+            let span = self.span_stack[self.span_stack.length() - 3:].iter()
+              |> FixedArray::from_iter
+              |> Span::tree
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.state_stack.unsafe_pop() |> ignore
+            self.span_stack.unsafe_pop() |> ignore
+            self.span_stack.push(span)
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x2)
+            // ignore Node [x1 : Or]
+            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
+            let node = RegExp::Union(x0, x2) |> Node::RegExp
+            self.node_stack.push(node)
+            let former = self.state_stack[self.state_stack.length() - 1]
+            match former {
+              42 => 46
+              46 | 114 | 115 | 119 => 109
+              48 => 80
+              80 | 97 | 105 | 106 => 100
+              82 => 97
+              99 => 106
+              104 => 105
+              108 => 115
+              113 => 114
+              116 => 119
+              _ => break
+            }
+          }
+          _ => break
+        }
+    }
+    116 => {
+      self.enter_state(116)
+      continue match lexeme.token {
+          LParen => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan6()
+            48
+          }
+          LBrack => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan24()
+            49
+          }
+          Dot => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            50
+          }
+          EscNo => { // shift
+            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
+            self.node_stack.push(node)
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan23()
+            51
+          }
+          Esc => { // shift
+            // ignore the old lexeme
+            self.shift_span(lexeme)
+            lexeme = self.lexer.scan22()
+            52
+          }
+          _ => break
+        }
+    }
+    117 => {
+      self.enter_state(117)
       continue match lexeme.token {
           SortName => { // shift
             let node = self.lexer.get(lexeme) |> Node::String
             self.node_stack.push(node)
             self.shift_span(lexeme)
             lexeme = self.lexer.scan0()
-            95
+            118
           }
           _ => break
         }
     }
-    95 => {
-      self.enter_state(95)
+    118 => {
+      self.enter_state(118)
       continue match lexeme.token {
           LAURUS_EOF | SortName | TokenName | Percent | CommentHead => { // reduce
             let span = self.span_stack[self.span_stack.length() - 4:].iter()
@@ -2770,63 +3930,63 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
           _ => break
         }
     }
-    96 => {
-      self.enter_state(96)
+    119 => {
+      self.enter_state(119)
       continue match lexeme.token {
           Or => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
             lexeme = self.lexer.scan6()
-            115
+            108
           }
           Star => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            117
+            lexeme = self.lexer.scan23()
+            110
           }
           Plus => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            118
+            lexeme = self.lexer.scan23()
+            111
           }
           Ques => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            119
+            lexeme = self.lexer.scan23()
+            112
           }
           LParen => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
             lexeme = self.lexer.scan6()
-            98
+            48
           }
           LBrack => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            99
+            lexeme = self.lexer.scan24()
+            49
           }
           Dot => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            100
+            lexeme = self.lexer.scan23()
+            50
           }
           EscNo => { // shift
             let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
             self.node_stack.push(node)
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            101
+            lexeme = self.lexer.scan23()
+            51
           }
           Esc => { // shift
             // ignore the old lexeme
             self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            102
+            lexeme = self.lexer.scan22()
+            52
           }
           LAURUS_EOF | SortName | TokenName | Percent | CommentHead => { // reduce
             let span = self.span_stack[self.span_stack.length() - 4:].iter()
@@ -2852,1158 +4012,8 @@ pub fn Parser::parse(self : Self) -> Laurus raise LexerError {
           _ => break
         }
     }
-    97 => {
-      self.enter_state(97)
-      continue match lexeme.token {
-          CommentHead
-          | Ques
-          | Plus
-          | Star
-          | EscNo
-          | Esc
-          | LParen
-          | LBrack
-          | Dot
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 1:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x0)
-            let node = RegExp::Single(x0) |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    98 => {
-      self.enter_state(98)
-      continue match lexeme.token {
-          LParen => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan6()
-            49
-          }
-          LBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            50
-          }
-          Dot => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            51
-          }
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            52
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            53
-          }
-          _ => break
-        }
-    }
-    99 => {
-      self.enter_state(99)
-      continue match lexeme.token {
-          Caret => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan27()
-            108
-          }
-          RBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            109
-          }
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan26()
-            63
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            64
-          }
-          _ => break
-        }
-    }
-    100 => {
-      self.enter_state(100)
-      continue match lexeme.token {
-          CommentHead
-          | Ques
-          | Plus
-          | Star
-          | EscNo
-          | Esc
-          | LParen
-          | LBrack
-          | Dot
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 1:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            // ignore Node [x0 : Dot]
-            let node = RegExp::Any |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    101 => {
-      self.enter_state(101)
-      continue match lexeme.token {
-          CommentHead
-          | Ques
-          | Plus
-          | Star
-          | Dot
-          | LBrack
-          | LParen
-          | Esc
-          | EscNo
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 1:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x0)
-            let node = x0 |> Node::Char
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    102 => {
-      self.enter_state(102)
-      continue match lexeme.token {
-          EscOrigin => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            103
-          }
-          EscSpace => { // shift
-            let node = self.lexer.get(lexeme) |> Char::esc_space |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            104
-          }
-          EscU => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan28()
-            105
-          }
-          _ => break
-        }
-    }
-    103 => {
-      self.enter_state(103)
-      continue match lexeme.token {
-          CommentHead
-          | Ques
-          | Plus
-          | Star
-          | Dot
-          | LBrack
-          | LParen
-          | Esc
-          | EscNo
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 2:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x1)
-            // ignore Node [x0 : Esc]
-            let node = x1 |> Node::Char
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    104 => {
-      self.enter_state(104)
-      continue match lexeme.token {
-          CommentHead
-          | Ques
-          | Plus
-          | Star
-          | Dot
-          | LBrack
-          | LParen
-          | Esc
-          | EscNo
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 2:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x1)
-            // ignore Node [x0 : Esc]
-            let node = x1 |> Node::Char
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    105 => {
-      self.enter_state(105)
-      continue match lexeme.token {
-          EscUnicode => { // shift
-            let node = self.lexer.get(lexeme) |> Char::esc_unicode |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            106
-          }
-          _ => break
-        }
-    }
-    106 => {
-      self.enter_state(106)
-      continue match lexeme.token {
-          CommentHead
-          | Ques
-          | Plus
-          | Star
-          | Dot
-          | LBrack
-          | LParen
-          | Esc
-          | EscNo
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 3:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::Char(x2)
-            // ignore Node [x1 : EscU]
-            // ignore Node [x0 : Esc]
-            let node = x2 |> Node::Char
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 | 47 | 49 | 81 | 83 | 88 | 89 | 90 | 98 | 113 => 48
-              50 | 58 | 59 | 77 | 99 | 107 | 108 | 110 => 62
-              69 => 70
-              93 | 96 | 115 | 120 | 121 | 122 => 97
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    107 => {
-      self.enter_state(107)
-      continue match lexeme.token {
-          RBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            112
-          }
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan26()
-            63
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            64
-          }
-          _ => break
-        }
-    }
-    108 => {
-      self.enter_state(108)
-      continue match lexeme.token {
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan26()
-            63
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            64
-          }
-          _ => break
-        }
-    }
-    109 => {
-      self.enter_state(109)
-      continue match lexeme.token {
-          CommentHead
-          | Ques
-          | Plus
-          | Star
-          | EscNo
-          | Esc
-          | LParen
-          | LBrack
-          | Dot
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 2:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            // ignore Node [x1 : RBrack]
-            // ignore Node [x0 : LBrack]
-            let node = RegExp::Emp |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    110 => {
-      self.enter_state(110)
-      continue match lexeme.token {
-          RBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            111
-          }
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan26()
-            63
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            64
-          }
-          _ => break
-        }
-    }
-    111 => {
-      self.enter_state(111)
-      continue match lexeme.token {
-          CommentHead
-          | Ques
-          | Plus
-          | Star
-          | EscNo
-          | Esc
-          | LParen
-          | LBrack
-          | Dot
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 4:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            // ignore Node [x3 : RBrack]
-            guard self.node_stack.unsafe_pop() is Node::Array_LB_Range_RB_(x2)
-            // ignore Node [x1 : Caret]
-            // ignore Node [x0 : LBrack]
-            let node = RegExp::Bnot(x2) |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    112 => {
-      self.enter_state(112)
-      continue match lexeme.token {
-          CommentHead
-          | Ques
-          | Plus
-          | Star
-          | EscNo
-          | Esc
-          | LParen
-          | LBrack
-          | Dot
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 3:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            // ignore Node [x2 : RBrack]
-            guard self.node_stack.unsafe_pop() is Node::Array_LB_Range_RB_(x1)
-            // ignore Node [x0 : LBrack]
-            let node = RegExp::Bor(x1) |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    113 => {
-      self.enter_state(113)
-      continue match lexeme.token {
-          RParen => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            114
-          }
-          Or => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan6()
-            83
-          }
-          Star => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            85
-          }
-          Plus => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            86
-          }
-          Ques => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            87
-          }
-          LParen => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan6()
-            49
-          }
-          LBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            50
-          }
-          Dot => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            51
-          }
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan24()
-            52
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            53
-          }
-          _ => break
-        }
-    }
-    114 => {
-      self.enter_state(114)
-      continue match lexeme.token {
-          CommentHead
-          | Ques
-          | Plus
-          | Star
-          | EscNo
-          | Esc
-          | LParen
-          | LBrack
-          | Dot
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 3:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            // ignore Node [x2 : RParen]
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x1)
-            // ignore Node [x0 : LParen]
-            let node = x1 |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    115 => {
-      self.enter_state(115)
-      continue match lexeme.token {
-          LParen => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan6()
-            98
-          }
-          LBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            99
-          }
-          Dot => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            100
-          }
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            101
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            102
-          }
-          _ => break
-        }
-    }
-    116 => {
-      self.enter_state(116)
-      continue match lexeme.token {
-          Star => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            117
-          }
-          Plus => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            118
-          }
-          Ques => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            119
-          }
-          CommentHead
-          | EscNo
-          | Esc
-          | LParen
-          | LBrack
-          | Dot
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 2:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x1)
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
-            let node = RegExp::Seq(x0, x1) |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    117 => {
-      self.enter_state(117)
-      continue match lexeme.token {
-          CommentHead
-          | Ques
-          | Plus
-          | Star
-          | EscNo
-          | Esc
-          | LParen
-          | LBrack
-          | Dot
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 2:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            // ignore Node [x1 : Star]
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
-            let node = RegExp::Star(x0) |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    118 => {
-      self.enter_state(118)
-      continue match lexeme.token {
-          CommentHead
-          | Ques
-          | Plus
-          | Star
-          | EscNo
-          | Esc
-          | LParen
-          | LBrack
-          | Dot
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 2:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            // ignore Node [x1 : Plus]
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
-            let node = RegExp::Plus(x0) |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    119 => {
-      self.enter_state(119)
-      continue match lexeme.token {
-          CommentHead
-          | Ques
-          | Plus
-          | Star
-          | EscNo
-          | Esc
-          | LParen
-          | LBrack
-          | Dot
-          | Or
-          | Percent
-          | TokenName
-          | SortName
-          | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 2:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            // ignore Node [x1 : Ques]
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
-            let node = RegExp::Ques(x0) |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
     120 => {
       self.enter_state(120)
-      continue match lexeme.token {
-          LParen => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan6()
-            98
-          }
-          LBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            99
-          }
-          Dot => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            100
-          }
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            101
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            102
-          }
-          _ => break
-        }
-    }
-    121 => {
-      self.enter_state(121)
-      continue match lexeme.token {
-          Or => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan6()
-            115
-          }
-          Star => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            117
-          }
-          Plus => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            118
-          }
-          Ques => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            119
-          }
-          LParen => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan6()
-            98
-          }
-          LBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            99
-          }
-          Dot => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            100
-          }
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            101
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            102
-          }
-          LAURUS_EOF | SortName | TokenName | Percent | CommentHead => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 3:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x2)
-            // ignore Node [x1 : Or]
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
-            let node = RegExp::Union(x0, x2) |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    122 => {
-      self.enter_state(122)
-      continue match lexeme.token {
-          Star => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            117
-          }
-          Plus => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            118
-          }
-          Ques => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            119
-          }
-          LParen => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan6()
-            98
-          }
-          LBrack => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan25()
-            99
-          }
-          Dot => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            100
-          }
-          EscNo => { // shift
-            let node = self.lexer.get(lexeme) |> Char::get0 |> Node::Char
-            self.node_stack.push(node)
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan30()
-            101
-          }
-          Esc => { // shift
-            // ignore the old lexeme
-            self.shift_span(lexeme)
-            lexeme = self.lexer.scan23()
-            102
-          }
-          CommentHead | Or | Percent | TokenName | SortName | LAURUS_EOF => { // reduce
-            let span = self.span_stack[self.span_stack.length() - 3:].iter()
-              |> FixedArray::from_iter
-              |> Span::tree
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.state_stack.unsafe_pop() |> ignore
-            self.span_stack.unsafe_pop() |> ignore
-            self.span_stack.push(span)
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x2)
-            // ignore Node [x1 : Or]
-            guard self.node_stack.unsafe_pop() is Node::RegExp(x0)
-            let node = RegExp::Union(x0, x2) |> Node::RegExp
-            self.node_stack.push(node)
-            let former = self.state_stack[self.state_stack.length() - 1]
-            match former {
-              46 => 47
-              47 | 81 | 89 | 90 | 113 => 84
-              49 => 81
-              83 => 90
-              88 => 89
-              93 => 96
-              96 | 121 | 122 => 116
-              98 => 113
-              115 => 122
-              120 => 121
-              _ => break
-            }
-          }
-          _ => break
-        }
-    }
-    123 => {
-      self.enter_state(123)
       continue match lexeme.token {
           LAURUS_EOF | SortName | TokenName | Percent | CommentHead => { // reduce
             let span = self.span_stack[self.span_stack.length() - 3:].iter()

@@ -93,9 +93,9 @@ pub fn Lexer::get(self : Self, lexeme : Lexeme) -> String {
 fn Lexer::next(self : Self) -> Int {
   let cur_off = self.cur.off
   guard cur_off < self.src.length() else { -1 }
-  match self.src[cur_off] {
+  match self.src.code_unit_at(cur_off) {
     0xD800..=0xDBFF as lead => {
-      let tail = self.src[cur_off + 1]
+      let tail = self.src.code_unit_at(cur_off + 1)
       self.cur.off += 2
       self.cur.col += 1
       (((lead.to_int() & 0x3FF) << 10) | (tail.to_int() & 0x3FF)) + 0x10000
